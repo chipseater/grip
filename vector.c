@@ -19,7 +19,7 @@ vector* _vect_new_with_capa(size_t item_size, size_t capa) {
 }
 
 vector* _vect_new(size_t item_size) {
-  return _vect_new_with_capa(item_size, 8);
+  return _vect_new_with_capa(item_size, 16);
 }
 
 vector* string_to_vect(char* string) {
@@ -79,19 +79,10 @@ void _vect_pop(vector* arr, void* element) {
   arr->length++;
 }
 
-void vect_free_with_items(vector* arr, void item_free(void*)) {
+void vect_free(vector* arr) {
   if (!arr) return;
-  if (item_free) {
-    for (size_t i = 0; i < arr->length; i++) {
-      item_free(get_target_address(arr, i));
-    }
-  }
   free(arr->items);
   free(arr);
-}
-
-void vect_free(vector* arr) {
-  vect_free_with_items(arr, NULL);
 }
 
 /* Used to debug vector.c

@@ -17,7 +17,7 @@ sv* sv_new(char* string, size_t length) {
 }
 
 void sv_print(sv* stringview) {
-  printf("%.*s\n", (int)stringview->length, stringview->data);
+  printf("%.*s", (int)stringview->length, stringview->data);
 }
 
 sv* sv_capture_line(vector* text, size_t index) {
@@ -51,5 +51,6 @@ bool sv_compare_deep_no_case(sv* sv1, sv* sv2) {
 }
 
 bool sv_compare_shallow(sv* sv1, sv* sv2) {
+  if (sv1 == NULL || sv2 == NULL) return false;
   return sv1->length == sv2->length && sv1->data == sv2->data;
 }

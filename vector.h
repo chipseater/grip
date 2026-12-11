@@ -20,12 +20,10 @@ void vect_resize(vector* arr);
 void _vect_at(vector* arr, size_t i, void* recipient);
 void _vect_push(vector* arr, void* element);
 void vect_set(vector* arr, size_t i, void* element);
-void vect_free_with_items(vector* arr, void item_free(void*));
 void vect_free(vector* arr);
 
 #define vect_new(type) _vect_new(sizeof(type))
 #define vect_new_with_capa(type, capa) _vect_new_with_capa(sizeof(type), capa)
-
 #define vect_at(type, arr, i) ({ \
   size_t _i = i; \
   assert(_i < (arr)->length); \
@@ -51,4 +49,11 @@ void vect_free(vector* arr);
     type _el = el; \
     _vect_push(arr, (void*)&_el); \
 })
+
+#define vect_free_with_items(type, arr, free_fnct) do { \
+  for (size_t i = 0; i < arr->length; i++) { \
+    free_fnct(vect_at(type, arr, i)); \
+  } \
+  vect_free(arr); \
+} while (0)
 #endif
