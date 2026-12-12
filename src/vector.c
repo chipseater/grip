@@ -84,21 +84,3 @@ void vect_free(vector* arr) {
   free(arr->items);
   free(arr);
 }
-
-/* Used to debug vector.c
-void print_char(char str) {
-  printf("%c", str);
-}
-
-#define T char
-
-int main(void) {
-  vector* arr = string_to_vect("abcd");
-  vect_print(T, arr, print_char, "");
-  char* str = vect_to_string(arr);
-  printf("%s\n", str);
-  free(str);
-  vect_free(arr);
-  return 0;
-}
-*/

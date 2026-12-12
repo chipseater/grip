@@ -44,6 +44,7 @@ vector* find_pattern_bmh_offsets(vector* pattern,
 #define SV_PTR sv* // this is to not confuse treesitter
 vector* group_by_lines(vector* offsets, vector* input_text) {
   if (offsets == NULL || input_text == NULL) return NULL;
+  if (offsets->length == 0 || input_text->length == 0) return NULL;
   vector* lines = vect_new(sv*);
   sv* first_line = sv_capture_line(input_text, vect_at(size_t, offsets, 0));
   vect_push(SV_PTR, lines, first_line);
@@ -59,25 +60,3 @@ vector* group_by_lines(vector* offsets, vector* input_text) {
   }
   return lines;
 }
-
-/*
-intDynArray* find_all_patterns(char table[TABLE_SIZE],
-                                char* pattern,
-                                int pattern_size,
-                                char* input_text,
-                                int input_text_size,
-                                bool is_case_sensitive) {
-  intDynArray* occurences = new_intDynArray();
-  int occurence = find_pattern_bmh(table, pattern, pattern_size,
-    input_text, input_text_size, is_case_sensitive);
-  int offset = 0;
-  while (occurence >= 0) {
-    push_to_intDynArray(occurences, occurence + offset);
-    offset += occurence + pattern_size;
-    occurence = find_pattern_bmh(
-      table, pattern, pattern_size, input_text + offset,
-      input_text_size - offset, is_case_sensitive);
-  }
-  return occurences;
-}
-*/

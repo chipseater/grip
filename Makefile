@@ -1,16 +1,23 @@
-SRC = main.c vector.c reader.c sv.c bmh.c
+SRC = src/*.c
+
+CFLAGS=-I./include -O3 -Wextra -Wall
 
 build:
-	gcc -O3 -Wextra -Wall ${SRC} -o grip
+	gcc $(CFLAGS) ${SRC} -o grip
 
 builddebug:
-	gcc -Wextra -Wall -g  ${SRC} -o grip
+	gcc $(CFLAGS) -g ${SRC} -o grip
 
 buildasan:
-	gcc -Wextra -Wall -fsanitize=address,undefined ${SRC} -o grip
+	gcc $(CFLAGS) -fsanitize=address,undefined ${SRC} -o grip
 
 run:
-	./grip
+	cat main.c | ./grip e
 
 runlarge:
 	cat /etc/services | ./grip e
+
+test: grip
+	cat /etc/services | ./grip $(PATTERN) > grip_test
+	cat /etc/services | grep $(PATTERN) > grep_test
+	diff grip_test grep_test | wc -l

@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
@@ -29,9 +30,10 @@ sv* sv_capture_line(vector* text, size_t index) {
   }
   // Scan for the end of the line
   while (end < text->length) {
-    if (text->items[++end] == '\n') break;
+    if (text->items[end++] == '\n') break;
   }
-  return sv_new((char*)text->items + begin, end - begin);
+  // Trim the output
+  return sv_new((char*)text->items + begin + 1, end - begin - 2);
 }
 
 bool sv_compare_deep(sv* sv1, sv* sv2) {

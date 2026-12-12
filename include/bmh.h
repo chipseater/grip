@@ -1,6 +1,5 @@
 #ifndef BHL
 #define BHL
-#include "dynarray.h"
 #include <stdbool.h>
 #define TABLE_SIZE 256
 

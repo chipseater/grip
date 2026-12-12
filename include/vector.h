@@ -51,9 +51,11 @@ void vect_free(vector* arr);
 })
 
 #define vect_free_with_items(type, arr, free_fnct) do { \
-  for (size_t i = 0; i < arr->length; i++) { \
-    free_fnct(vect_at(type, arr, i)); \
+  if (arr) { \
+    for (size_t i = 0; i < arr->length; i++) { \
+      free_fnct(vect_at(type, arr, i)); \
+    } \
+    vect_free(arr); \
   } \
-  vect_free(arr); \
 } while (0)
 #endif
