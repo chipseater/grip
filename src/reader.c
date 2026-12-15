@@ -27,7 +27,8 @@ reader* init_reader(char* filename) {
   new_reader->file = open(filename, O_RDONLY, "rb");
   if (new_reader->file < 0) {
     fprintf(stderr, "%s: %s\n", filename, strerror(errno));
-    exit(4);
+    free_reader(new_reader);
+    return NULL;
   }
   return new_reader;
 }
