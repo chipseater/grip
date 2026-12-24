@@ -1,17 +1,26 @@
 struct Options {
   bool case_sensitive;
   bool count;
+  bool inversed;
+  bool version;
 };
 
-struct Options options;
+// Set the default options there
+struct Options options = {
+  .case_sensitive = true,
+  .count = false,
+  .inversed = false,
+  .version = false
+};
 
 void fetch_options(int argc, char* argv[]) {
-  int opt = getopt(argc, argv, optstring);
-  while (opt != -1) {
+  int opt;
+  while ((opt = getopt(argc, argv, "ivcV")) != -1) {
     switch ((char)opt) {
       case 'i': options.case_sensitive = false; break;
       case 'c': options.count = true; break;
+      case 'v': options.inversed = true; break;
+      case 'V': options.version = true; break;
     }
-    opt = getopt(argc, argv, optstring);
   }
 }

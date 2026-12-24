@@ -19,7 +19,9 @@ void _vect_to_string(vector* vect, char* recipient);
 void vect_resize(vector* arr);
 void _vect_at(vector* arr, size_t i, void* recipient);
 void _vect_push(vector* arr, void* element);
+void _vect_pop(vector* arr, void* element);
 void vect_set(vector* arr, size_t i, void* element);
+void vect_concat(vector* arr1, vector* arr2);
 void vect_free(vector* arr);
 
 #define vect_new(type) _vect_new(sizeof(type))
@@ -48,6 +50,12 @@ void vect_free(vector* arr);
 #define vect_push(type, arr, el) ({ \
     type _el = el; \
     _vect_push(arr, (void*)&_el); \
+})
+
+#define vect_pop(type, arr) ({ \
+    type _el; \
+    _vect_pop(arr, (void*)&_el); \
+    _el; \
 })
 
 #define vect_free_with_items(type, arr, free_fnct) do { \

@@ -4,6 +4,7 @@
 #include <string.h>
 #include "vector.h"
 #include "mem_utils.h"
+#include "sv.h"
 
 // Functions prefixed by _ are wrapped in a macro located in vector.h
 
@@ -75,8 +76,18 @@ void _vect_push(vector* arr, void* element) {
 void _vect_pop(vector* arr, void* element) {
   if (arr->capacity <= arr->length)
     vect_resize(arr);
-  vect_set(arr, arr->length, element);
-  arr->length++;
+  _vect_at(arr, --arr->length, element);
+}
+
+#define SV_PTR sv*
+
+// Concatenates arr2 into arr1
+void vect_concat(vector* arr1, vector* arr2) {
+  size_t new_length = arr1->length + arr2->length;
+  while (new_length >= arr1->capacity) vect_resize(arr1);
+  memcpy(arr1->items + arr2->item_size * arr1->length, arr2->items,
+      arr2->item_size * arr2->length);
+  arr1->length = new_length;
 }
 
 void vect_free(vector* arr) {
@@ -84,3 +95,4 @@ void vect_free(vector* arr) {
   free(arr->items);
   free(arr);
 }
+

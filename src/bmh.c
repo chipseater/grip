@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <assert.h>
+#include "bmh.h"
 #include "sv.h"
 #include "vector.h"
 
@@ -20,6 +22,7 @@ void make_skip_table(char table[TABLE_SIZE], vector* pattern) {
 vector* find_pattern_bmh_offsets(vector* pattern,
     vector* input_text, bool is_case_sensitive) {
   char table[TABLE_SIZE];
+  assert(pattern != NULL);
   make_skip_table(table, pattern);
   vector* offset_vect = vect_new(size_t);
   size_t pattern_size = pattern->length;
@@ -45,7 +48,7 @@ vector* find_pattern_bmh_offsets(vector* pattern,
 vector* group_by_lines(vector* offsets, vector* input_text) {
   if (offsets == NULL || input_text == NULL) return NULL;
   if (offsets->length == 0 || input_text->length == 0) return NULL;
-  vector* lines = vect_new(sv*);
+  vector* lines = vect_new(SV_PTR);
   sv* first_line = sv_capture_line(input_text, vect_at(size_t, offsets, 0));
   vect_push(SV_PTR, lines, first_line);
   for (size_t i = 1; i < offsets->length; i++) {
@@ -59,4 +62,25 @@ vector* group_by_lines(vector* offsets, vector* input_text) {
     }
   }
   return lines;
+}
+
+vector* invert_match(vector* lines, vector* input_text) {
+  vector* inverted = vect_new(sv*);
+  sv* input_text_sv = sv_new((char*)input_text->items, input_text->length);
+  vector* splitted_text = sv_split(input_text_sv, '\n');
+  size_t match_index = 0;
+  for (size_t i = 0; i < splitted_text->length; i++) {
+    sv* current_line = vect_at(SV_PTR, splitted_text, i);
+    sv* current_match = vect_at(SV_PTR, lines, match_index);
+    if (!sv_compare_shallow(current_match, current_line)) {
+      vect_push(SV_PTR, inverted, current_line);
+    } else {
+       // The match line is skipped as it is found
+      free(current_line);
+      match_index = min(match_index + 1, lines->length - 1);
+    }
+  }
+  free(input_text_sv);
+  vect_free(splitted_text);
+  return inverted;
 }

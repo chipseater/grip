@@ -1,14 +1,13 @@
-char* optstring = "ic";
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <stdbool.h>
+#include <assert.h>
 #include "reader.h"
 #include "sv.h"
 #include "bmh.h"
 #include "options.h"
-
+// th
 #define SV_PTR sv*
 
 int main(int argc, char* argv[]) {
@@ -19,22 +18,34 @@ int main(int argc, char* argv[]) {
   reader* r;
   int status;
   fetch_options(argc, argv);
+  if (options.version) { printf("grip 0.1\n"); return 0; }
   if (optind + 1 < argc) {
     r = init_reader(argv[optind + 1]);
   } else {
     r = init_reader(NULL);
   }
   if (r == NULL) return 2; // The file cannot be opened
+  assert(optind < argc);
   vector* pattern = string_to_vect(argv[optind]);
-  vector* file_buf_vect = read_file(r);
+  vector* file_buf = read_file(r);
   vector* offsets = find_pattern_bmh_offsets(
-      pattern, file_buf_vect, options.case_sensitive);
-  vector* lines = group_by_lines(offsets, file_buf_vect);
+      pattern, file_buf, options.case_sensitive);
+  vector* lines = group_by_lines(offsets, file_buf);
   if (lines == NULL) {
     status = 1;
     goto cleanup;
   }
   status = 0;
+  if (options.inversed) {
+    vector* matches = invert_match(lines, file_buf);
+    if (options.count) {
+      printf("%ld\n", matches->length);
+    } else {
+      vect_print(SV_PTR, matches, sv_print, "\n");
+    }
+    vect_free_with_items(SV_PTR, matches, free);
+    goto cleanup;
+  }
   if (options.count) {
     printf("%ld\n", lines->length);
   } else {
@@ -47,4 +58,3 @@ cleanup:
   free_reader(r);
   return status;
 }
-

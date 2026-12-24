@@ -46,6 +46,9 @@ vector* read_file(reader* r) {
                  r->file_buf->capacity - r->file_buf->length);
     if (count > 0) r->file_buf->length += count;
   }
+  // Remove the trailing \n if relevant
+  if (vect_at(char, r->file_buf, r->file_buf->length - 1) == '\n')
+    r->file_buf->length--;
   return r->file_buf;
 }
 
