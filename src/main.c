@@ -9,10 +9,6 @@
 #include "options.h"
 #include "common.h"
 
-void print_char(char c) { printf("%c", c); }
-
-#define SV_PTR sv*
-
 int main(int argc, char* argv[]) {
   if (argc < 2) {
     fprintf(stderr, "Usage: %s [OPTION]... PATTERN [FILE]...\n", argv[0]);
@@ -40,6 +36,7 @@ int main(int argc, char* argv[]) {
     lines = inverted;
   }
   if (lines == NULL) status = 1;
+  if (options.line_nb) label_line_numbers(lines, file_buf);
   if (options.count) {
     printf("%ld\n", (lines ? lines->length : 0));
   } else {

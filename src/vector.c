@@ -79,8 +79,6 @@ void _vect_pop(vector* arr, void* element) {
   _vect_at(arr, --arr->length, element);
 }
 
-#define SV_PTR sv*
-
 // Concatenates arr2 into arr1
 void vect_concat(vector* arr1, vector* arr2) {
   size_t new_length = arr1->length + arr2->length;

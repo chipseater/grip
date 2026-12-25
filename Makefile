@@ -3,7 +3,7 @@ SRC = src/*.c
 CFLAGS=-I./include -O3 -Wextra -Wall
 
 PATTERN="th"
-TESTFLAGS=-v
+TESTFLAGS=-n
 
 build:
 	gcc $(CFLAGS) ${SRC} -o grip

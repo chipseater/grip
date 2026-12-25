@@ -45,7 +45,6 @@ vector* find_pattern_bmh_offsets(vector* pattern,
   return offset_vect;
 }
 
-#define SV_PTR sv* // this is to not confuse treesitter
 vector* group_by_lines(vector* offsets, vector* input_text) {
   if (offsets == NULL || input_text == NULL) return NULL;
   if (offsets->length == 0 || input_text->length == 0) return NULL;
@@ -80,7 +79,7 @@ vector* invert_match(vector* lines, vector* input_text) {
     if (!sv_compare_shallow(current_match, current_line)) {
       vect_push(SV_PTR, inverted, current_line);
     } else {
-       // The match line is skipped as it is found
+      // The match line is skipped as it is found
       free(current_line);
       match_index = MIN(match_index + 1, lines->length - 1);
     }
@@ -88,4 +87,22 @@ vector* invert_match(vector* lines, vector* input_text) {
   free(input_text_sv);
   vect_free(splitted_text);
   return inverted;
+}
+
+void label_line_numbers(vector* lines, vector* text) {
+  if (lines == NULL || lines->length == 0) return;
+  sv* current;
+  sv* next;
+  sv* first_line = vect_at(SV_PTR, lines, 0);
+  size_t inter_length = (size_t)first_line->data - (size_t)text->items;
+  sv* inter = sv_new((char*)text->items, inter_length);
+  first_line->line = count_char(inter, '\n') + 1;
+  for (size_t i = 0; i < lines->length - 1; i++) {
+    current = vect_at(SV_PTR, lines, i);
+    next = vect_at(SV_PTR, lines, i + 1);
+    inter->data = current->data;
+    inter->length = (size_t)next->data - (size_t)current->data;
+    next->line = current->line + count_char(inter, '\n');
+  }
+  free(inter);
 }

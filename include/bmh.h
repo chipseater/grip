@@ -9,4 +9,5 @@ vector* find_pattern_bmh_offsets(vector* pattern,
                                  vector* input_text,
                                  bool is_case_sensitive);
 vector* invert_match(vector* offsets, vector* input_text);
+void label_line_numbers(vector* lines, vector* text);
 #endif

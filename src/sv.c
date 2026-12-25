@@ -9,19 +9,35 @@
 #include "common.h"
 #include "sv.h"
 
-#define SV_PTR sv*
-
 sv* sv_new(char* string, size_t length) {
   sv* new_sv = malloc(sizeof(sv));
   NULL_BUFFER_HANDLING(new_sv);
   new_sv->data = string;
   new_sv->length = length;
+  new_sv->line = 0;
   return new_sv;
+}
+
+void sv_copy_stack(sv* src, sv* dest) {
+  *dest = (sv){ .data = src->data, .length = src->length, .line = src->line };
 }
 
 void sv_print(sv* stringview) {
   if (stringview == NULL) return;
+  if (stringview->line) printf("%ld:", stringview->line);
   printf("%.*s", (int)stringview->length, stringview->data);
+}
+
+size_t count_char(sv* text, char c) {
+  if (text == NULL || text->length == 0) return 0;
+  char* ptr = text->data;
+  size_t counter = 0;
+  size_t remaining_length = text->length;
+  while ((ptr = memchr(ptr + 1, c, remaining_length))) {
+    remaining_length = (size_t)text->data - (size_t)ptr + 1 + text->length;
+    counter++;
+  }
+  return counter;
 }
 
 sv* sv_capture_line(vector* text, size_t index) {
@@ -40,8 +56,7 @@ sv* sv_capture_line(vector* text, size_t index) {
 }
 
 vector* sv_split(sv* text, char sep) {
-  if (text == NULL) return NULL;
-  if (text->length == 0) return NULL;
+  if (text == NULL || text->length == 0) return NULL;
   vector* splitted = vect_new_with_capa(sv*, 256);
   sv* prev_slice = sv_new(text->data, text->length);
   sv* cur_slice;
@@ -49,7 +64,7 @@ vector* sv_split(sv* text, char sep) {
   size_t remaining_length = text->length;
   vect_push(SV_PTR, splitted, prev_slice);
   while ((ptr = memchr(ptr+1, sep, remaining_length))) {
-    remaining_length = (size_t)(text->data + text->length - 1) - (size_t)(ptr);
+    remaining_length = (size_t)(text->data + text->length - 1) - (size_t)ptr;
     prev_slice->length -= remaining_length + 1;
     cur_slice = sv_new(ptr+1, remaining_length);
     vect_push(SV_PTR, splitted, cur_slice);
