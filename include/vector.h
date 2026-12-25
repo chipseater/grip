@@ -35,15 +35,13 @@ void vect_free(vector* arr);
 })
 
 #define vect_print(type, arr, print_fn, sep) do { \
-  if ((arr)->length != 0) { \
+  if (((arr) != NULL) && (arr)->length != 0) { \
     print_fn(vect_at(type, (arr), 0)); \
     for (size_t i = 1; i < (arr)->length; i++) { \
       printf("%s", sep); \
       print_fn(vect_at(type, (arr), i)); \
     } \
     printf("\n"); \
-  } else { \
-    printf("∅\n"); \
   } \
 } while (0)
 

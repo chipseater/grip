@@ -47,8 +47,10 @@ vector* read_file(reader* r) {
     if (count > 0) r->file_buf->length += count;
   }
   // Remove the trailing \n if relevant
-  if (vect_at(char, r->file_buf, r->file_buf->length - 1) == '\n')
+  if (r->file_buf->length > 0
+      && vect_at(char, r->file_buf, r->file_buf->length - 1) == '\n') {
     r->file_buf->length--;
+  }
   return r->file_buf;
 }
 

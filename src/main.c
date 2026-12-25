@@ -9,6 +9,8 @@
 #include "options.h"
 #include "common.h"
 
+void print_char(char c) { printf("%c", c); }
+
 #define SV_PTR sv*
 
 int main(int argc, char* argv[]) {
@@ -32,10 +34,6 @@ int main(int argc, char* argv[]) {
   vector* offsets = find_pattern_bmh_offsets(
       pattern, file_buf, options.case_sensitive);
   vector* lines = group_by_lines(offsets, file_buf);
-  if (lines == NULL) {
-    status = 1;
-    goto cleanup;
-  }
   status = 0;
   if (options.inversed) {
     vector* matches = invert_match(lines, file_buf);
@@ -45,6 +43,10 @@ int main(int argc, char* argv[]) {
       vect_print(SV_PTR, matches, sv_print, "\n");
     }
     vect_free_with_items(SV_PTR, matches, free);
+    goto cleanup;
+  }
+  if (lines == NULL) {
+    status = 1;
     goto cleanup;
   }
   if (options.count) {

@@ -66,9 +66,13 @@ vector* group_by_lines(vector* offsets, vector* input_text) {
 }
 
 vector* invert_match(vector* lines, vector* input_text) {
-  vector* inverted = vect_new(sv*);
   sv* input_text_sv = sv_new((char*)input_text->items, input_text->length);
   vector* splitted_text = sv_split(input_text_sv, '\n');
+  if (lines == NULL) {
+    free(input_text_sv);
+    return splitted_text;
+  }
+  vector* inverted = vect_new(sv*);
   size_t match_index = 0;
   for (size_t i = 0; i < splitted_text->length; i++) {
     sv* current_line = vect_at(SV_PTR, splitted_text, i);

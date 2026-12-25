@@ -41,6 +41,7 @@ sv* sv_capture_line(vector* text, size_t index) {
 
 vector* sv_split(sv* text, char sep) {
   if (text == NULL) return NULL;
+  if (text->length == 0) return NULL;
   vector* splitted = vect_new_with_capa(sv*, 256);
   sv* prev_slice = sv_new(text->data, text->length);
   sv* cur_slice;
