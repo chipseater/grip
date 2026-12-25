@@ -6,7 +6,7 @@
 #include <ctype.h> 
 #include "string.h"
 #include "vector.h"
-#include "mem_utils.h"
+#include "common.h"
 #include "sv.h"
 
 #define SV_PTR sv*

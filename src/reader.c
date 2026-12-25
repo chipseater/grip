@@ -5,7 +5,7 @@
 #include <string.h>
 #include <errno.h>
 #include "vector.h"
-#include "mem_utils.h"
+#include "common.h"
 #include "reader.h"
 
 struct Reader {

@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "vector.h"
-#include "mem_utils.h"
+#include "common.h"
 #include "sv.h"
 
 // Functions prefixed by _ are wrapped in a macro located in vector.h

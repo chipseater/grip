@@ -9,7 +9,4 @@ vector* find_pattern_bmh_offsets(vector* pattern,
                                  vector* input_text,
                                  bool is_case_sensitive);
 vector* invert_match(vector* offsets, vector* input_text);
-
-#define max(a, b) a > b ? a : b
-#define min(a, b) a < b ? a : b
 #endif

@@ -7,7 +7,8 @@
 #include "sv.h"
 #include "bmh.h"
 #include "options.h"
-// th
+#include "common.h"
+
 #define SV_PTR sv*
 
 int main(int argc, char* argv[]) {

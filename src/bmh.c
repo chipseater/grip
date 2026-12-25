@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <assert.h>
+#include "common.h"
 #include "bmh.h"
 #include "sv.h"
 #include "vector.h"
@@ -77,7 +78,7 @@ vector* invert_match(vector* lines, vector* input_text) {
     } else {
        // The match line is skipped as it is found
       free(current_line);
-      match_index = min(match_index + 1, lines->length - 1);
+      match_index = MIN(match_index + 1, lines->length - 1);
     }
   }
   free(input_text_sv);
