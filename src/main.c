@@ -6,6 +6,7 @@
 #include "reader.h"
 #include "sv.h"
 #include "bmh.h"
+#include "matching.h"
 #include "options.h"
 #include "common.h"
 
@@ -41,8 +42,8 @@ int main(int argc, char* argv[]) {
     printf("%ld\n", (lines ? lines->length : 0));
   } else {
     if (options.offset)
-      vect_print_1_arg(SV_PTR, lines, sv_print_with_offset,
-                "\n", (char*)file_buf->items);
+      vect_print_1_arg(SV_PTR, lines, sv_print_with_offset, "\n",
+                      (char*)file_buf->items);
     else
       vect_print(SV_PTR, lines, sv_print, "\n");
   }
