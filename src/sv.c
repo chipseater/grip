@@ -22,10 +22,15 @@ void sv_copy_stack(sv* src, sv* dest) {
   *dest = (sv){ .data = src->data, .length = src->length, .line = src->line };
 }
 
-void sv_print(sv* stringview) {
+void sv_print_with_offset(char* whole_text, sv* stringview) {
   if (stringview == NULL) return;
   if (stringview->line) printf("%ld:", stringview->line);
+  if (whole_text) printf("%ld:", (size_t)(stringview->data - whole_text));
   printf("%.*s", (int)stringview->length, stringview->data);
+}
+
+void sv_print(sv* stringview) {
+  sv_print_with_offset(NULL, stringview);
 }
 
 size_t count_char(sv* text, char c) {

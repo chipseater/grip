@@ -45,6 +45,17 @@ void vect_free(vector* arr);
   } \
 } while (0)
 
+#define vect_print_1_arg(type, arr, print_fn, sep, arg) do { \
+  if (((arr) != NULL) && (arr)->length != 0) { \
+    print_fn(arg, vect_at(type, (arr), 0)); \
+    for (size_t i = 1; i < (arr)->length; i++) { \
+      printf("%s", sep); \
+      print_fn(arg, vect_at(type, (arr), i)); \
+    } \
+    printf("\n"); \
+  } \
+} while (0)
+
 #define vect_push(type, arr, el) ({ \
     type _el = el; \
     _vect_push(arr, (void*)&_el); \

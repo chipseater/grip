@@ -40,7 +40,11 @@ int main(int argc, char* argv[]) {
   if (options.count) {
     printf("%ld\n", (lines ? lines->length : 0));
   } else {
-    vect_print(SV_PTR, lines, sv_print, "\n");
+    if (options.offset)
+      vect_print_1_arg(SV_PTR, lines, sv_print_with_offset,
+                "\n", (char*)file_buf->items);
+    else
+      vect_print(SV_PTR, lines, sv_print, "\n");
   }
   vect_free_with_items(SV_PTR, lines, free);
   vect_free(offsets);

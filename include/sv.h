@@ -15,6 +15,7 @@ typedef struct StringView sv;
 
 sv* sv_new(char* string, size_t length);
 void sv_copy_stack(sv* src, sv* dist);
+void sv_print_with_offset(char* whole_text, sv* stringview);
 void sv_print(sv* stringview);
 size_t count_char(sv* text, char c);
 sv* sv_capture_line(vector* text, size_t index);
