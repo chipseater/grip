@@ -14,6 +14,7 @@ typedef struct Vector {
 
 vector* _vect_new(size_t item_size);
 vector* _vect_new_with_capa(size_t item_size, size_t capa);
+void vect_copy(vector* src, vector* dest);
 vector* string_to_vect(char* string);
 void _vect_to_string(vector* vect, char* recipient);
 void vect_resize(vector* arr);

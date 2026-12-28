@@ -3,14 +3,15 @@
 #include <unistd.h>
 #include <stdbool.h>
 #include <assert.h>
-#include "reader.h"
-#include "sv.h"
-#include "bmh.h"
-#include "matching.h"
-#include "options.h"
-#include "common.h"
+#include "automata.h"
+// #include "matching.h"
+// #include "options.h"
+// #include "common.h"
+// #include "reader.h"
+// #include "bmh.h"
+// #include "sv.h"
 
-int main(int argc, char* argv[]) {
+/* int main(int argc, char* argv[]) {
   if (argc < 2) {
     fprintf(stderr, "Usage: %s [OPTION]... PATTERN [FILE]...\n", argv[0]);
     return 2;
@@ -52,4 +53,15 @@ int main(int argc, char* argv[]) {
   vect_free(pattern);
   free_reader(r);
   return status;
+} */
+
+int main() {
+  vector* transitions = vect_new(TRANS_PTR);
+  state* automaton = make_state(transitions, false);
+  string_automaton(automaton, "");
+  bool accepted = accepting(automaton, "");
+  printf("accepted = %d\n", accepted);
+  state_print(0, automaton);
+  state_free(automaton);
+  return 0;
 }

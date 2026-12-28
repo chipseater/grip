@@ -18,7 +18,7 @@ sv* sv_new(char* string, size_t length) {
   return new_sv;
 }
 
-void sv_copy_stack(sv* src, sv* dest) {
+void sv_copy(sv* src, sv* dest) {
   *dest = (sv){ .data = src->data, .length = src->length, .line = src->line };
 }
 
