@@ -1,8 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include <stdbool.h>
 #include <assert.h>
+#include "regexp.h"
 #include "automata.h"
 // #include "matching.h"
 // #include "options.h"
@@ -56,12 +58,19 @@
 } */
 
 int main() {
-  vector* transitions = vect_new(TRANS_PTR);
-  state* automaton = make_state(transitions, false);
-  string_automaton(automaton, "");
-  bool accepted = accepting(automaton, "");
-  printf("accepted = %d\n", accepted);
-  state_print(0, automaton);
-  state_free(automaton);
+  char* text = "(a|b)*(c|d|)";
+  printf("%s\n", text);
+  struct Parser parser;
+  parser = (struct Parser){
+    .text = text, .text_len = strlen(text), .index = 0, .err = 0
+  };
+  regexp* r = parse_top_level(&parser);
+  if (r && !parser.err) {
+    print_regexp(r);
+    printf("\n");
+    state* automaton = regexp_to_automaton(r);
+    state_free(automaton);
+    free_regexp(r);
+  }
   return 0;
 }

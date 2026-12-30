@@ -1,0 +1,40 @@
+#ifndef REGEXP
+#define REGEXP
+#include <unistd.h>
+#include "sv.h"
+
+enum Type {
+  EPSILON,
+  LITERAL,
+  UNION,
+  CONCAT,
+  KLSTAR,
+};
+
+typedef struct RegExp {
+  enum Type type;
+  union {
+    struct {
+      struct RegExp* lval;
+      struct RegExp* rval;
+    };
+    char ch;
+  } as;
+} regexp;
+
+struct Parser {
+  char* text;
+  size_t text_len;
+  size_t index;
+  bool err;
+};
+
+regexp* make_regexp_epsilon();
+regexp* make_regexp_literal(char ch);
+regexp* make_regexp(enum Type type, regexp* left, regexp* right);
+bool look_for_klstar(struct Parser* p);
+regexp* parse_top_level(struct Parser* p);
+regexp* run_parser(struct Parser* p);
+void free_regexp(regexp* r);
+void print_regexp(regexp* r);
+#endif
