@@ -4,25 +4,46 @@
 #include "vector.h"
 #include "regexp.h"
 
+enum LabelType {
+  LABEL_EPSILON,
+  LABEL_LITERAL,
+};
+
+typedef struct {
+  enum LabelType type;
+  char ch;
+} label_t;
+
 typedef struct State {
   bool is_final;
   vector* transitions;
+  size_t epoch;
 } state;
 
 typedef struct Transition {
-  char label;
+  label_t label;
   state* target;
 } transition;
+
+typedef struct Automaton {
+  size_t cur_epoch;
+  state* initial;
+  vector* states;
+  vector* transitions;
+} automaton;
 
 #define STATE_PTR state*
 #define TRANS_PTR transition*
 
-state* make_state(vector* transitions, bool is_final, vector* state_indexer);
-transition* make_trans(char label, state* target, vector* trans_indexer);
-void string_automaton(state* automaton, char* string);
-bool accepting(state* automaton, char* string);
-state* regexp_to_automaton(regexp* re);
+automaton* init_automaton(size_t nb_nodes);
+state* make_state(automaton* a, vector* transitions, bool is_final);
+transition* make_trans(automaton* a, label_t label, state* target);
+void link_states(automaton* a, char label, state* src, state* dest);
+void thompson(automaton* a, regexp* re, state* initial, state* final);
+void regexp_to_automaton(automaton* a, regexp* re);
 void trans_print(size_t indent, const transition* trans);
 void state_print(size_t indent, const state* s);
+bool accepting(automaton* a, state* cur_state, char* string);
 void state_free(state* s);
+void destroy_automaton(automaton* a);
 #endif

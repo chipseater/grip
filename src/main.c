@@ -58,7 +58,7 @@
 } */
 
 int main() {
-  char* text = "(a|b)*(c|d|)";
+  char* text = "(a|)*b";
   printf("%s\n", text);
   struct Parser parser;
   parser = (struct Parser){
@@ -68,8 +68,13 @@ int main() {
   if (r && !parser.err) {
     print_regexp(r);
     printf("\n");
-    state* automaton = regexp_to_automaton(r);
-    state_free(automaton);
+    automaton* a = init_automaton(5000);
+    regexp_to_automaton(a, r);
+    char* test_string = "a";
+    if (accepting(a, a->initial, test_string))
+      printf("%s accepted\n", test_string);
+    else printf("%s refused\n", test_string);
+    destroy_automaton(a);
     free_regexp(r);
   }
   return 0;

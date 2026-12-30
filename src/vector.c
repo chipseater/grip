@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
+#include <assert.h>
 #include "vector.h"
 #include "common.h"
 #include "sv.h"
@@ -77,8 +78,7 @@ void vect_set(vector* arr, size_t i, void* element) {
 }
 
 void _vect_push(vector* arr, void* element) {
-  if (arr->capacity <= arr->length)
-    vect_resize(arr);
+  if (arr->capacity <= arr->length) vect_resize(arr);
   vect_set(arr, arr->length, element);
   arr->length++;
 }
