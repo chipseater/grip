@@ -36,6 +36,12 @@ regexp* make_regexp(enum Type type, regexp* left, regexp* right) {
   return new_regexp;
 }
 
+regexp* copy_regexp(regexp* r) {
+  regexp* new_regexp = malloc(sizeof(regexp));
+  memcpy(new_regexp, r, sizeof(regexp));
+  return new_regexp;
+}
+
 void free_regexp(regexp* r) {
   switch (r->type) {
     case UNION:
@@ -104,13 +110,6 @@ regexp* parse_top_level(struct Parser* p) {
   return left;
 }
 
-bool look_for_klstar(struct Parser* p) {
-  if (p->index >= p->text_len) return false;
-  bool is_kleene_star= (p->text[p->index] == '*');
-  if (is_kleene_star) p->index++;
-  return is_kleene_star;
-}
-
 char escaper(char c) {
   switch (c) {
     case 'n': c = '\n'; break;
@@ -123,6 +122,13 @@ char escaper(char c) {
     case '0': c = '\0'; break;
   }
   return c;
+}
+
+bool look_for_char(struct Parser* p, char ch) {
+  if (p->index >= p->text_len) return false;
+  bool is_char = (p->text[p->index] == ch);
+  if (is_char) p->index++;
+  return is_char;
 }
 
 regexp* run_parser(struct Parser* p) {
@@ -151,7 +157,7 @@ regexp* run_parser(struct Parser* p) {
         return NULL; // End the call stack without consuming anything
       case '*': p->index++; continue; // Consume useless Kleene stars
       case '.':
-        inside = make_regexp_literal(current_char);
+        inside = make_regexp_any();
         p->index++; // Consume the literal
         break;
       case '\\': // Skip the \, then parse the next character as a literal
@@ -164,7 +170,10 @@ regexp* run_parser(struct Parser* p) {
         inside = make_regexp_literal(current_char);
         p->index++; // Consume the literal
     }
-    if (look_for_klstar(p)) inside = make_regexp(KLSTAR, inside, NULL);
+    if (look_for_char(p, '+'))
+      inside = make_regexp(CONCAT, copy_regexp(inside), 
+          make_regexp(KLSTAR, inside, NULL));
+    if (look_for_char(p, '*')) inside = make_regexp(KLSTAR, inside, NULL);
     if (!(outside = run_parser(p))) return inside;
     return make_regexp(CONCAT, inside, outside);
   }

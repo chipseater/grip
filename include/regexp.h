@@ -33,7 +33,7 @@ struct Parser {
 regexp* make_regexp_epsilon();
 regexp* make_regexp_literal(char ch);
 regexp* make_regexp(enum Type type, regexp* left, regexp* right);
-bool look_for_klstar(struct Parser* p);
+bool look_for_char(struct Parser* p, char ch);
 regexp* parse_top_level(struct Parser* p);
 regexp* run_parser(struct Parser* p);
 regexp* parse_regexp(char* text);
