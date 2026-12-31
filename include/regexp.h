@@ -35,6 +35,8 @@ regexp* make_regexp(enum Type type, regexp* left, regexp* right);
 bool look_for_klstar(struct Parser* p);
 regexp* parse_top_level(struct Parser* p);
 regexp* run_parser(struct Parser* p);
+regexp* parse_regexp(char* text);
 void free_regexp(regexp* r);
+size_t regexp_size(regexp* r);
 void print_regexp(regexp* r);
 #endif

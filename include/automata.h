@@ -41,8 +41,6 @@ transition* make_trans(automaton* a, label_t label, state* target);
 void link_states(automaton* a, char label, state* src, state* dest);
 void thompson(automaton* a, regexp* re, state* initial, state* final);
 void regexp_to_automaton(automaton* a, regexp* re);
-void trans_print(size_t indent, const transition* trans);
-void state_print(size_t indent, const state* s);
 bool accepting(automaton* a, state* cur_state, char* string);
 void state_free(state* s);
 void destroy_automaton(automaton* a);

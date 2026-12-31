@@ -89,24 +89,9 @@ void regexp_to_automaton(automaton* a, regexp* re) {
   thompson(a, re, a->initial, final);
 }
 
-void trans_print(size_t indent, const transition* trans) {
-  switch (trans->label.type) {
-    case LABEL_LITERAL: printf("-%c->\n", trans->label.ch); break;
-    case LABEL_EPSILON: printf("-ε->\n"); break;
-  }
-  state_print(++indent, trans->target);
-}
-
-void state_print(size_t indent, const state* s) {
-  printf(s->is_final ? "FS" : "NF");
-  if (s->transitions->length == 0) { printf("\n"); return; }
-  for (size_t i = 0; i < indent; i++) printf(">");
-  vect_print_1_arg(TRANS_PTR, s->transitions, trans_print, "\n", indent);
-}
-
 bool accepting(automaton* a, state* cur_state, char* string) {
-  cur_state->epoch = a->cur_epoch;
   transition* cur_trans;
+  cur_state->epoch = a->cur_epoch;
   bool accepted = cur_state->is_final && (*string == '\0');
   for (size_t i = 0; i < cur_state->transitions->length; i++) {
     cur_trans = vect_at(TRANS_PTR, cur_state->transitions, i);

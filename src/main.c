@@ -6,12 +6,12 @@
 #include <assert.h>
 #include "regexp.h"
 #include "automata.h"
-// #include "matching.h"
-// #include "options.h"
-// #include "common.h"
-// #include "reader.h"
-// #include "bmh.h"
-// #include "sv.h"
+#include "matching.h"
+#include "options.h"
+#include "common.h"
+#include "reader.h"
+#include "bmh.h"
+#include "sv.h"
 
 /* int main(int argc, char* argv[]) {
   if (argc < 2) {
@@ -58,24 +58,17 @@
 } */
 
 int main() {
-  char* text = "(a|)*b";
-  printf("%s\n", text);
-  struct Parser parser;
-  parser = (struct Parser){
-    .text = text, .text_len = strlen(text), .index = 0, .err = 0
-  };
-  regexp* r = parse_top_level(&parser);
-  if (r && !parser.err) {
-    print_regexp(r);
-    printf("\n");
-    automaton* a = init_automaton(5000);
-    regexp_to_automaton(a, r);
-    char* test_string = "a";
-    if (accepting(a, a->initial, test_string))
-      printf("%s accepted\n", test_string);
-    else printf("%s refused\n", test_string);
-    destroy_automaton(a);
-    free_regexp(r);
-  }
+  regexp* r = parse_regexp("\n");
+  print_regexp(r);
+  printf("\n");
+  if (!r) return 2;
+  automaton* a = init_automaton(regexp_size(r));
+  regexp_to_automaton(a, r);
+  char* test_string = "\n";
+  if (accepting(a, a->initial, test_string))
+    printf("%s accepted\n", test_string);
+  else printf("%s refused\n", test_string);
+  destroy_automaton(a);
+  free_regexp(r);
   return 0;
 }

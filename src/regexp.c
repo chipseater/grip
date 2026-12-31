@@ -3,6 +3,7 @@
 #include <unistd.h>
 #include <stdbool.h>
 #include <assert.h>
+#include "string.h"
 #include "regexp.h"
 
 regexp* make_regexp_epsilon() {
@@ -69,6 +70,18 @@ void print_regexp(regexp* r) {
   }
 }
 
+size_t regexp_size(regexp* r) {
+  switch (r->type) {
+    case UNION:
+    case CONCAT:
+      return 1 + regexp_size(r->as.lval) + regexp_size(r->as.rval);
+    case KLSTAR:
+      return 1 + regexp_size(r->as.lval);
+    default:
+      return 1;
+  }
+}
+
 regexp* parse_top_level(struct Parser* p) {
   regexp* left = run_parser(p);
   regexp* right;
@@ -91,12 +104,26 @@ bool look_for_klstar(struct Parser* p) {
   return is_kleene_star;
 }
 
+char escaper(char c) {
+  switch (c) {
+    case 'n': c = '\n'; break;
+    case 't': c = '\t'; break;
+    case 'r': c = '\r'; break;
+    case 'f': c = '\f'; break;
+    case 'v': c = '\v'; break;
+    case 'a': c = '\a'; break;
+    case 'e': c = '\e'; break;
+    case '0': c = '\0'; break;
+  }
+  return c;
+}
+
 regexp* run_parser(struct Parser* p) {
   regexp* inside;
   regexp* outside;
   while (p->index < p->text_len) {
     char current_char = p->text[p->index];
-    switch (current_char) {
+    switch (p->text[p->index]) {
       case '(':
         p->index++; // Consume the (
         // Parse what's inside
@@ -105,6 +132,7 @@ regexp* run_parser(struct Parser* p) {
         if (!(p->text[p->index] == ')')) {
           fprintf(stderr, "Malformed regular expression, ) expected\n");
           p->err = true;
+          free_regexp(inside);
           return NULL;
         }
         p->index++; // Consume the )
@@ -117,13 +145,30 @@ regexp* run_parser(struct Parser* p) {
       case '|':
         return NULL; // End the call stack without consuming anything
       case '*': p->index++; break; // Consume useless Kleene stars
+      case '\\': // Skip the \, then parse the next character as a literal
+        if (++p->index >= p->text_len) { // Check if we didn't hit the end
+          fprintf(stderr, "Malformed escaping sequence: '\\'\n");
+          p->err = true;
+          return NULL;
+        }
+      current_char = escaper(p->text[p->index]); // fallthrough
       default:
-        p->index++; // Consume the literal
         inside = make_regexp_literal(current_char);
+        p->index++; // Consume the literal
         if (look_for_klstar(p)) inside = make_regexp(KLSTAR, inside, NULL);
         if (!(outside = run_parser(p))) return inside;
         return make_regexp(CONCAT, inside, outside);
     }
   }
   return NULL;
+}
+
+regexp* parse_regexp(char* text) {
+  struct Parser parser;
+  parser = (struct Parser){
+    .text = text, .text_len = strlen(text), .index = 0, .err = 0
+  };
+  regexp* r = parse_top_level(&parser);
+  if (parser.err) return NULL;
+  return r;
 }
