@@ -48,6 +48,11 @@ void link_states_epsilon(automaton* a, state* src, state* dest) {
   vect_push(TRANS_PTR, src->transitions, make_trans(a, label, dest));
 }
 
+void link_states_any(automaton* a, state* src, state* dest) {
+  label_t label = { .type = LABEL_ANY, .ch = '\0' };
+  vect_push(TRANS_PTR, src->transitions, make_trans(a, label, dest));
+}
+
 void thompson(automaton* a, regexp* re, state* initial, state* final) {
   switch (re->type) {
     case EPSILON:
@@ -55,6 +60,9 @@ void thompson(automaton* a, regexp* re, state* initial, state* final) {
       return;
     case LITERAL:
       link_states(a, re->as.ch, initial, final);
+      return;
+    case ANY:
+      link_states_any(a, initial, final);
       return;
     case UNION:
       state* state_li = make_state(a, NULL, false);
@@ -98,6 +106,12 @@ bool accepting(automaton* a, state* cur_state, char* string) {
     switch (cur_trans->label.type) {
       case LABEL_LITERAL:
         if (cur_trans->label.ch == *string) {
+          a->cur_epoch++;
+          accepted = accepted || accepting(a, cur_trans->target, string + 1);
+        }
+        break;
+      case LABEL_ANY:
+        if (*string != '\0' && *string != '\n') {
           a->cur_epoch++;
           accepted = accepted || accepting(a, cur_trans->target, string + 1);
         }

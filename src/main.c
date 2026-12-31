@@ -58,13 +58,13 @@
 } */
 
 int main() {
-  regexp* r = parse_regexp("\n");
+  regexp* r = parse_regexp("(|)**");
+  if (!r) return 2;
   print_regexp(r);
   printf("\n");
-  if (!r) return 2;
   automaton* a = init_automaton(regexp_size(r));
   regexp_to_automaton(a, r);
-  char* test_string = "\n";
+  char* test_string = "abababbac";
   if (accepting(a, a->initial, test_string))
     printf("%s accepted\n", test_string);
   else printf("%s refused\n", test_string);

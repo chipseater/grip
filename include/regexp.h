@@ -6,6 +6,7 @@
 enum Type {
   EPSILON,
   LITERAL,
+  ANY,
   UNION,
   CONCAT,
   KLSTAR,

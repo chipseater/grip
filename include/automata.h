@@ -7,6 +7,7 @@
 enum LabelType {
   LABEL_EPSILON,
   LABEL_LITERAL,
+  LABEL_ANY,
 };
 
 typedef struct {
