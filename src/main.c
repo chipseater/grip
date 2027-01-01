@@ -58,7 +58,7 @@
 } */
 
 int main() {
-  regexp* r = parse_regexp("ab?c");
+  regexp* r = parse_regexp("ab???c");
   if (!r) return 2;
   print_regexp(r);
   printf("\n");

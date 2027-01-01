@@ -164,7 +164,10 @@ regexp* run_parser(struct Parser* p) {
       case ')': 
       case '|':
         return NULL; // End the call stack without consuming anything
-      case '*': p->index++; continue; // Consume useless Kleene stars
+      case '?':
+      case '+':
+      case '*':
+        p->index++; continue; // Consume unexpected modifiers
       case '.':
         inside = make_regexp_any();
         p->index++; // Consume the literal
