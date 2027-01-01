@@ -36,9 +36,17 @@ regexp* make_regexp(enum Type type, regexp* left, regexp* right) {
   return new_regexp;
 }
 
-regexp* copy_regexp(regexp* r) {
+regexp* copy_regexp_deep(regexp* r) {
   regexp* new_regexp = malloc(sizeof(regexp));
-  memcpy(new_regexp, r, sizeof(regexp));
+  new_regexp->type = r->type;
+  switch (r->type) {
+    case UNION:
+    case CONCAT:
+      new_regexp->as.rval = copy_regexp_deep(r->as.rval); // fallthrough
+    case KLSTAR:
+      new_regexp->as.lval = copy_regexp_deep(r->as.lval); break;
+    default: new_regexp->as.ch = r->as.ch;
+  }
   return new_regexp;
 }
 
@@ -170,9 +178,11 @@ regexp* run_parser(struct Parser* p) {
         inside = make_regexp_literal(current_char);
         p->index++; // Consume the literal
     }
+    if (look_for_char(p, '?'))
+      inside = make_regexp(UNION, make_regexp(KLSTAR, inside, NULL), EPSILON);
     if (look_for_char(p, '+'))
-      inside = make_regexp(CONCAT, copy_regexp(inside), 
-          make_regexp(KLSTAR, inside, NULL));
+      inside = make_regexp(CONCAT, copy_regexp_deep(inside),
+                  make_regexp(KLSTAR, inside, NULL));
     if (look_for_char(p, '*')) inside = make_regexp(KLSTAR, inside, NULL);
     if (!(outside = run_parser(p))) return inside;
     return make_regexp(CONCAT, inside, outside);
