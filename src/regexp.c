@@ -63,6 +63,7 @@ void free_regexp(regexp* r) {
 }
 
 void print_regexp(regexp* r) {
+  assert(r != NULL);
   switch (r->type) {
     case EPSILON:
       printf("ε");
@@ -179,7 +180,9 @@ regexp* run_parser(struct Parser* p) {
         p->index++; // Consume the literal
     }
     if (look_for_char(p, '?'))
-      inside = make_regexp(UNION, make_regexp(KLSTAR, inside, NULL), EPSILON);
+      inside = make_regexp(UNION,
+          make_regexp(KLSTAR, inside, NULL),
+          make_regexp_epsilon());
     if (look_for_char(p, '+'))
       inside = make_regexp(CONCAT, copy_regexp_deep(inside),
                   make_regexp(KLSTAR, inside, NULL));
