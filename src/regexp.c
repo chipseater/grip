@@ -180,9 +180,7 @@ regexp* run_parser(struct Parser* p) {
         p->index++; // Consume the literal
     }
     if (look_for_char(p, '?'))
-      inside = make_regexp(UNION,
-          make_regexp(KLSTAR, inside, NULL),
-          make_regexp_epsilon());
+      inside = make_regexp(UNION, inside, make_regexp_epsilon());
     if (look_for_char(p, '+'))
       inside = make_regexp(CONCAT, copy_regexp_deep(inside),
                   make_regexp(KLSTAR, inside, NULL));
