@@ -200,13 +200,29 @@ error:
   goto cleanup;
 }
 
-regexp* parse_regexp(char* text) {
-  struct Parser parser;
-  parser = (struct Parser){
-    .text = text, .text_len = strlen(text), .index = 0, .err = 0
+struct Parser* init_parser(char* text) {
+  size_t text_len = strlen(text);
+  bool anchored_start = (text_len > 0 && text[0] == '^');
+  bool anchored_end = false;
+  if (text_len > 1) {
+    anchored_end = (text[text_len - 1] == '$'
+                && text[text_len - 2] != '\\');
+  }
+  if (text_len == 1) anchored_end = (text[0] == '$');
+  struct Parser* parser = malloc(sizeof(struct Parser));
+  *parser = (struct Parser){
+    .index = 0, .err = 0, .text = text + anchored_start,
+    .text_len = text_len - anchored_start - anchored_end,
+    .anchored_start = anchored_start, .anchored_end = anchored_end
   };
-  regexp* r = parse_top_level(&parser);
-  if (parser.err) {
+  return parser;
+}
+
+regexp* parse_regexp(struct Parser* parser) {
+  regexp* r;
+  if (parser->text_len == 0) r = make_regexp_epsilon();
+  else r = parse_top_level(parser);
+  if (parser->err) {
     free_regexp(r);
     return NULL;
   }

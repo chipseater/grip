@@ -58,17 +58,19 @@
 } */
 
 int main() {
-  regexp* r = parse_regexp("ab???c");
+  struct Parser* parser = init_parser("b");
+  regexp* r = parse_regexp(parser);
   if (!r) return 2;
   print_regexp(r);
   printf("\n");
   automaton* a = init_automaton(regexp_size(r));
-  regexp_to_automaton(a, r);
+  regexp_to_automaton(a, r, parser);
   char* test_string = "abc";
-  if (accepting(a, a->initial, test_string))
+  if (run_automaton(a, test_string))
     printf("%s accepted\n", test_string);
   else printf("%s refused\n", test_string);
   destroy_automaton(a);
   free_regexp(r);
+  free(parser);
   return 0;
 }

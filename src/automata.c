@@ -92,33 +92,42 @@ void thompson(automaton* a, regexp* re, state* initial, state* final) {
   }
 }
 
-void regexp_to_automaton(automaton* a, regexp* re) {
+void regexp_to_automaton(automaton* a, regexp* re, struct Parser* parser) {
   state* final = make_state(a, NULL, true);
+  a->anchored_start = parser->anchored_start;
+  a->anchored_end = parser->anchored_end;
   thompson(a, re, a->initial, final);
 }
 
 bool accepting(automaton* a, state* cur_state, char* string) {
   transition* cur_trans;
   cur_state->epoch = a->cur_epoch;
-  bool accepted = cur_state->is_final && (*string == '\0');
+  bool accepted;
+  if (a->anchored_end)
+    accepted = cur_state->is_final && (*string == '\0');
+  else
+    accepted = cur_state->is_final || (*string == '\0');
   for (size_t i = 0; i < cur_state->transitions->length; i++) {
     cur_trans = vect_at(TRANS_PTR, cur_state->transitions, i);
     switch (cur_trans->label.type) {
       case LABEL_LITERAL:
         if (cur_trans->label.ch == *string) {
           a->cur_epoch++;
-          accepted = accepted || accepting(a, cur_trans->target, string + 1);
+          accepted = accepted
+                  || accepting(a, cur_trans->target, string + 1);
         }
         break;
       case LABEL_ANY:
         if (*string != '\0' && *string != '\n') {
           a->cur_epoch++;
-          accepted = accepted || accepting(a, cur_trans->target, string + 1);
+          accepted = accepted
+                  || accepting(a, cur_trans->target, string + 1);
         }
         break;
       case LABEL_EPSILON:
         if (cur_trans->target->epoch != a->cur_epoch)
-          accepted = accepted || accepting(a, cur_trans->target, string);
+          accepted = accepted
+                  || accepting(a, cur_trans->target, string);
         break;
     }
   }
@@ -128,6 +137,18 @@ bool accepting(automaton* a, state* cur_state, char* string) {
 void state_free(state* s) {
   if (s->transitions) vect_free(s->transitions);
   free(s);
+}
+
+bool run_automaton(automaton* a, char* text) {
+  if (a->anchored_start) {
+    return accepting(a, a->initial, text);
+  }
+  size_t text_len = strlen(text);
+  bool accepted = false;
+  for (size_t i = 0; i < text_len; i++) {
+    accepted = accepted || accepting(a, a->initial, text + i);
+  }
+  return accepted;
 }
 
 void destroy_automaton(automaton* a) {

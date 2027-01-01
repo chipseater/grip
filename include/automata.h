@@ -28,6 +28,8 @@ typedef struct Transition {
 
 typedef struct Automaton {
   size_t cur_epoch;
+  bool anchored_start;
+  bool anchored_end;
   state* initial;
   vector* states;
   vector* transitions;
@@ -41,8 +43,9 @@ state* make_state(automaton* a, vector* transitions, bool is_final);
 transition* make_trans(automaton* a, label_t label, state* target);
 void link_states(automaton* a, char label, state* src, state* dest);
 void thompson(automaton* a, regexp* re, state* initial, state* final);
-void regexp_to_automaton(automaton* a, regexp* re);
+void regexp_to_automaton(automaton* a, regexp* re, struct Parser* parser);
 bool accepting(automaton* a, state* cur_state, char* string);
 void state_free(state* s);
+bool run_automaton(automaton* a, char* text);
 void destroy_automaton(automaton* a);
 #endif

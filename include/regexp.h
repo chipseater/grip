@@ -26,6 +26,8 @@ typedef struct RegExp {
 struct Parser {
   char* text;
   size_t text_len;
+  bool anchored_start;
+  bool anchored_end;
   size_t index;
   bool err;
 };
@@ -36,7 +38,8 @@ regexp* make_regexp(enum Type type, regexp* left, regexp* right);
 bool look_for_char(struct Parser* p, char ch);
 regexp* parse_top_level(struct Parser* p);
 regexp* run_parser(struct Parser* p);
-regexp* parse_regexp(char* text);
+struct Parser* init_parser(char* text);
+regexp* parse_regexp(struct Parser* parser);
 regexp* copy_regexp_deep(regexp* r);
 void free_regexp(regexp* r);
 size_t regexp_size(regexp* r);
