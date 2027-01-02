@@ -55,6 +55,7 @@ void link_states_any(automaton* a, state* src, state* dest) {
 
 void thompson(automaton* a, regexp* re, state* initial, state* final) {
   switch (re->type) {
+    case SET: break; // TODO
     case EPSILON:
       link_states_epsilon(a, initial, final);
       return;

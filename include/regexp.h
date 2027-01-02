@@ -1,20 +1,41 @@
 #ifndef REGEXP
 #define REGEXP
 #include <unistd.h>
+#include "vector.h"
 #include "sv.h"
 
 enum Type {
   EPSILON,
   LITERAL,
   ANY,
+  SET,
   UNION,
   CONCAT,
   KLSTAR,
 };
 
+enum SetItemType { ELEMENT, RANGE };
+
+typedef struct SetItem {
+  enum SetItemType type;
+  union {
+    char element;
+    struct { // describes the [a, b] character range
+      char lo;
+      char hi; // if b == NULL, the described set is {a}
+    } range;
+  } as;
+} setitem;
+
+#define SET_ITEM_PTR setitem*
+
 typedef struct RegExp {
   enum Type type;
   union {
+    struct {
+      bool inverted;
+      vector* items;
+    };
     struct {
       struct RegExp* lval;
       struct RegExp* rval;

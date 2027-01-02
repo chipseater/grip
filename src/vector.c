@@ -24,16 +24,6 @@ vector* _vect_new(size_t item_size) {
   return _vect_new_with_capa(item_size, 16);
 }
 
-// Does a copy of the vector struct
-void vect_copy(vector* src, vector* dest) {
-  *dest = (vector){
-    .length = src->length,
-    .capacity = src->capacity,
-    .item_size = src->item_size,
-    .items = src->items
-  };
-}
-
 vector* string_to_vect(char* string) {
   if (string == NULL) return NULL;
   vector* vect = malloc(sizeof(vector));
@@ -75,6 +65,14 @@ void _vect_at(vector* arr, size_t i, void* recipient) {
 
 void vect_set(vector* arr, size_t i, void* element) {
   memcpy(get_target_address(arr, i), element, arr->item_size);
+}
+
+vector* vect_deep_copy(vector* arr) {
+  vector* copied = malloc(sizeof(vector));
+  memcpy(copied, arr, sizeof(vector));
+  copied->items = malloc(arr->capacity * arr->item_size);
+  memcpy(copied->items, arr->items, arr->capacity * arr->item_size);
+  return copied;
 }
 
 void _vect_push(vector* arr, void* element) {

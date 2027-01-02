@@ -14,7 +14,6 @@ typedef struct Vector {
 
 vector* _vect_new(size_t item_size);
 vector* _vect_new_with_capa(size_t item_size, size_t capa);
-void vect_copy(vector* src, vector* dest);
 vector* string_to_vect(char* string);
 void _vect_to_string(vector* vect, char* recipient);
 void vect_resize(vector* arr);
@@ -22,6 +21,7 @@ void _vect_at(vector* arr, size_t i, void* recipient);
 void _vect_push(vector* arr, void* element);
 void _vect_pop(vector* arr, void* element);
 void vect_set(vector* arr, size_t i, void* element);
+vector* vect_deep_copy(vector* arr);
 void vect_concat(vector* arr1, vector* arr2);
 void vect_free(vector* arr);
 

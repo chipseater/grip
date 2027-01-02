@@ -40,6 +40,10 @@ regexp* copy_regexp_deep(regexp* r) {
   regexp* new_regexp = malloc(sizeof(regexp));
   new_regexp->type = r->type;
   switch (r->type) {
+    case SET:
+      new_regexp->as.inverted = r->as.inverted;
+      new_regexp->as.items = vect_deep_copy(r->as.items);
+      break;
     case UNION:
     case CONCAT:
       new_regexp->as.rval = copy_regexp_deep(r->as.rval); // fallthrough
@@ -52,19 +56,40 @@ regexp* copy_regexp_deep(regexp* r) {
 
 void free_regexp(regexp* r) {
   switch (r->type) {
+    case SET:
+      vect_free(r->as.items);
+      break;
     case UNION:
     case CONCAT:
       free_regexp(r->as.rval); // fallthrough
     case KLSTAR:
       free_regexp(r->as.lval); // fallthrough
     default:
-      free(r);
+  }
+  free(r);
+}
+
+void print_set_item(setitem* item) {
+  switch (item->type) {
+    case RANGE:
+      printf("%c", item->as.element);
+      break;
+    case ELEMENT:
+      printf("%c", item->as.range.lo);
+      printf("%c", item->as.range.hi);
+      break;
   }
 }
 
 void print_regexp(regexp* r) {
   assert(r != NULL);
   switch (r->type) {
+    case SET:
+      printf("[");
+      if (r->as.inverted) printf("^");
+      vect_print(SET_ITEM_PTR, r->as.items, print_set_item, "");
+      printf("]");
+      break;
     case EPSILON:
       printf("ε");
       break;

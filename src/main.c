@@ -58,7 +58,7 @@
 } */
 
 int main() {
-  struct Parser* parser = init_parser("b");
+  struct Parser* parser = init_parser("^a?b");
   regexp* r = parse_regexp(parser);
   if (!r) return 2;
   print_regexp(r);
